@@ -2,17 +2,24 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Долговая Оборона">
+<meta name="theme-color" content="#0b1118">
 <title>Долговая Оборона — rogue-like о финансовой грамотности</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0f1115; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh;
+    overflow: hidden; background: #0f1115; touch-action: none;
+  }
   body {
     font-family: 'Segoe UI', Calibri, 'Trebuchet MS', Arial, sans-serif;
-    user-select: none; -webkit-user-select: none;
-    color: #1f2933;
+    user-select: none; -webkit-user-select: none; color: #1f2933;
   }
-  #cv { position: absolute; inset: 0; display: block; touch-action: none; cursor: crosshair; }
+  #cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
   /* ---------- HUD ---------- */
   #hud {
@@ -28,23 +35,15 @@
   }
   .bar {
     position: relative; height: 20px; border-radius: 5px;
-    background: rgba(255,255,255,.75);
-    border: 1px solid #bcccdc;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(16,42,67,.13);
+    background: rgba(255,255,255,.75); border: 1px solid #bcccdc;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(16,42,67,.13);
   }
-  .bar .fill {
-    position: absolute; inset: 0; width: 100%;
-    transition: width .12s linear;
-    border-radius: 4px;
-  }
+  .bar .fill { position: absolute; inset: 0; width: 100%; transition: width .12s linear; border-radius: 4px; }
   .bar.hp .fill { background: linear-gradient(180deg,#34d399,#059669); }
   .bar.xp .fill { background: linear-gradient(180deg,#7dd3fc,#0284c7); }
   .bar .bartxt {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; color: #0b2545;
-    text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #0b2545; text-shadow: 0 1px 0 rgba(255,255,255,.7);
   }
 
   #hudRight {
@@ -53,16 +52,11 @@
     align-items: flex-end; pointer-events: none; z-index: 10;
   }
   .chip {
-    background: rgba(255,255,255,.88);
-    border: 1px solid #bcccdc;
-    border-radius: 20px;
-    padding: 4px 12px;
-    font-size: 13px; font-weight: 700; color: #243b53;
-    box-shadow: 0 1px 3px rgba(16,42,67,.12);
-    min-width: 96px; text-align: center;
+    background: rgba(255,255,255,.88); border: 1px solid #bcccdc; border-radius: 20px;
+    padding: 4px 12px; font-size: 13px; font-weight: 700; color: #243b53;
+    box-shadow: 0 1px 3px rgba(16,42,67,.12); min-width: 96px; text-align: center;
   }
 
-  /* ---------- вспышка урона ---------- */
   #flash {
     position: absolute; inset: 0; background: rgba(239,68,68,.32);
     opacity: 0; pointer-events: none; z-index: 20;
@@ -73,252 +67,171 @@
     position: absolute; inset: 0; z-index: 30;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 24px;
-    background: rgba(15,23,42,.62);
-    backdrop-filter: blur(4px);
-    padding: 20px;
-    overflow-y: auto;
+    gap: 18px; background: rgba(15,23,42,.72);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    padding: 16px;
   }
   #ovTitle {
-    color: #f8fafc; font-size: clamp(16px, 2.4vw, 26px);
+    color: #f8fafc; font-size: clamp(15px, 2.2vw, 24px);
     font-weight: 800; text-align: center;
-    text-shadow: 0 2px 10px rgba(0,0,0,.6);
-    letter-spacing: .5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.6); letter-spacing: .5px;
+    flex-shrink: 0;
   }
   #cardsWrap {
-    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
-    max-width: 1100px;
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    max-width: 1100px; width: 100%;
   }
   .card {
     width: 260px; min-height: 300px;
     background: linear-gradient(170deg,#ffffff,#eef4fa);
-    border: 2px solid #bcccdc;
-    border-radius: 14px;
+    border: 2px solid #bcccdc; border-radius: 14px;
     padding: 20px 18px;
-    display: flex; flex-direction: column; align-items: center;
-    gap: 10px; cursor: pointer;
-    font-family: inherit; color: #102a43;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    cursor: pointer; font-family: inherit; color: #102a43;
     box-shadow: 0 10px 26px rgba(0,0,0,.35);
     transition: transform .13s ease, box-shadow .13s ease, border-color .13s ease;
-    text-align: center;
+    text-align: center; touch-action: manipulation;
   }
-  .card:hover {
-    transform: translateY(-8px) scale(1.03);
-    border-color: #10b981;
-    box-shadow: 0 18px 34px rgba(16,185,129,.4);
-  }
+  .card:hover { transform: translateY(-8px) scale(1.03); border-color: #10b981; box-shadow: 0 18px 34px rgba(16,185,129,.4); }
   .card:active { transform: translateY(-2px) scale(.99); }
   .card-icon { font-size: 48px; line-height: 1; }
-  .card-title {
-    font-size: 19px; font-weight: 800; letter-spacing: .2px;
-    color: #0b2545;
-  }
-  .card-desc { font-size: 13.5px; line-height: 1.5; color: #486581; }
+  .card-title { font-size: 19px; font-weight: 800; letter-spacing: .2px; color: #0b2545; }
+  .card-desc { font-size: 13.5px; line-height: 1.5; color: #486581; word-break: break-word; }
 
   /* ---------- экраны ---------- */
   .screen {
     position: absolute; inset: 0; z-index: 40;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 18px; padding: 24px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 20px; text-align: center;
     background: radial-gradient(circle at 50% 35%, #1b2a3a 0%, #0b1118 75%);
     color: #e6eef7;
-    overflow-y: auto;
   }
   .screen h1 {
-    font-size: clamp(28px, 5vw, 56px);
-    font-weight: 900; letter-spacing: 1px;
+    font-size: clamp(26px, 4.5vw, 52px); font-weight: 900; letter-spacing: 1px;
     background: linear-gradient(180deg,#ffe066,#f0a500);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     text-shadow: 0 6px 24px rgba(240,165,0,.25);
   }
-  .screen h2 { font-size: clamp(20px, 3vw, 32px); color: #ffd166; }
-  .screen p { max-width: 640px; line-height: 1.6; color: #9fb3c8; font-size: 15px; }
+  .screen h2 { font-size: clamp(18px, 2.6vw, 30px); color: #ffd166; }
+  .screen p { max-width: 640px; line-height: 1.55; color: #9fb3c8; font-size: 14px; }
   .btn {
-    margin-top: 10px;
-    font-family: inherit; font-size: 19px; font-weight: 800;
-    letter-spacing: .5px;
-    padding: 14px 44px; border-radius: 12px;
-    border: none; cursor: pointer; color: #06281c;
+    margin-top: 6px; font-family: inherit; font-size: 18px; font-weight: 800; letter-spacing: .5px;
+    padding: 13px 40px; border-radius: 12px; border: none; cursor: pointer; color: #06281c;
     background: linear-gradient(180deg,#6ee7b7,#10b981);
     box-shadow: 0 8px 24px rgba(16,185,129,.45);
-    transition: transform .12s ease, box-shadow .12s ease;
+    transition: transform .12s ease, box-shadow .12s ease; touch-action: manipulation;
   }
   .btn:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16,185,129,.6); }
   .btn:active { transform: translateY(0); }
-  .hint-list {
-    display: flex; gap: 26px; flex-wrap: wrap; justify-content: center;
-    margin-top: 6px; font-size: 14px; color: #829ab1;
-  }
+  .hint-list { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-top: 4px; font-size: 13px; color: #829ab1; }
   .hint-list b { color: #cbd9e6; }
-  .legend {
-    display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
-    margin-top: 8px; font-size: 13px;
-  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 6px; font-size: 12px; }
   .legend span {
     display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
     padding: 5px 12px; border-radius: 20px; color: #cbd9e6;
   }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .res-grid {
-    display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;
-    margin-top: 6px;
-  }
-  .res-item { font-size: 15px; color: #9fb3c8; }
-  .res-item b { display: block; font-size: 30px; color: #ffd166; }
-
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .res-grid { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .res-item { font-size: 14px; color: #9fb3c8; }
+  .res-item b { display: block; font-size: 28px; color: #ffd166; }
   .hidden { display: none !important; }
 
-  /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
-  @media (max-width: 768px) {
-    /* HUD слева - уменьшаем ширину */
-    #hud {
-      top: 16px;
-      left: 12px;
-      right: auto;
-      gap: 5px;
-    }
-    .stat {
-      width: 180px;
-    }
-    .stat-label {
-      font-size: 10px;
-      margin-bottom: 2px;
-    }
-    .bar {
-      height: 16px;
-    }
-    .bar .bartxt {
-      font-size: 10px;
-    }
+  /* ---------- заглушка «поверните телефон» ---------- */
+  #rotateHint {
+    position: fixed; inset: 0; z-index: 100;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; text-align: center; padding: 24px;
+    background: #0b1118; color: #e6eef7;
+  }
+  #rotateHint .phone {
+    width: 46px; height: 76px; border: 3px solid #ffd166; border-radius: 10px;
+    position: relative; animation: rotHint 2.2s ease-in-out infinite;
+  }
+  #rotateHint .phone::after {
+    content: ''; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    width: 16px; height: 3px; border-radius: 2px; background: #ffd166;
+  }
+  @keyframes rotHint {
+    0%, 18% { transform: rotate(0deg); }
+    55%, 82% { transform: rotate(90deg); }
+    100% { transform: rotate(90deg); }
+  }
+  #rotateHint h2 { color: #ffd166; font-size: 20px; }
+  #rotateHint p { color: #9fb3c8; font-size: 13px; max-width: 300px; line-height: 1.5; }
 
-    /* HUD справа - компактный и сверху */
-    #hudRight {
-      top: 16px;
-      right: 12px;
-      gap: 4px;
-    }
-    .chip {
-      padding: 3px 10px;
-      font-size: 11px;
-      min-width: 72px;
-    }
-
-    /* Карточки усилений - вертикальный список */
-    #cardsWrap {
-      flex-direction: column;
-      gap: 14px;
-      max-width: 100%;
-      padding: 0 10px;
-    }
-    .card {
-      width: 100%;
-      max-width: 320px;
-      min-height: 180px;
-      padding: 16px 14px;
-    }
-    .card-icon {
-      font-size: 36px;
-    }
-    .card-title {
-      font-size: 16px;
-    }
-    .card-desc {
-      font-size: 12px;
-    }
-    #overlay {
-      padding: 12px;
-      gap: 16px;
-    }
-    #ovTitle {
-      font-size: clamp(14px, 3vw, 20px);
-    }
-
-    /* Экраны */
-    .screen {
-      padding: 16px;
-      gap: 14px;
-    }
-    .screen h1 {
-      font-size: clamp(24px, 6vw, 40px);
-    }
-    .screen h2 {
-      font-size: clamp(18px, 4vw, 26px);
-    }
-    .screen p {
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .btn {
-      font-size: 16px;
-      padding: 12px 32px;
-    }
-    .hint-list {
-      gap: 14px;
-      font-size: 12px;
-    }
-    .legend {
-      gap: 10px;
-      font-size: 11px;
-    }
-    .legend span {
-      padding: 4px 9px;
-    }
-    .res-grid {
-      gap: 20px;
-    }
-    .res-item {
-      font-size: 13px;
-    }
-    .res-item b {
-      font-size: 24px;
-    }
+  /* =========================================================
+     МОБИЛЬНАЯ АДАПТАЦИЯ — ЛАНДШАФТ
+     ========================================================= */
+  @media (orientation: portrait) and (pointer: coarse) and (max-height: 560px) {
+    #rotateHint { display: flex !important; }
+  }
+  /* на телефонах в портрете — тоже подсказка (высота экрана большая, но ориентация портрет) */
+  @media (orientation: portrait) and (pointer: coarse) and (max-width: 900px) {
+    #rotateHint { display: flex !important; }
   }
 
-  /* Очень маленькие экраны */
-  @media (max-width: 480px) {
-    #hud {
-      top: 10px;
-      left: 8px;
-    }
-    .stat {
-      width: 150px;
-    }
-    .stat-label {
-      font-size: 9px;
-    }
-    .bar {
-      height: 14px;
-    }
-    .bar .bartxt {
-      font-size: 9px;
-    }
+  @media (max-width: 1024px), (pointer: coarse) {
+    /* HUD слева */
+    #hud { top: 8px; left: 10px; gap: 4px; max-width: 42vw; }
+    .stat { width: 100%; }
+    .stat-label { font-size: 9px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar { height: 13px; }
+    .bar .bartxt { font-size: 9px; }
 
-    #hudRight {
-      top: 10px;
-      right: 8px;
-    }
-    .chip {
-      padding: 2px 8px;
-      font-size: 10px;
-      min-width: 64px;
-    }
+    /* HUD справа */
+    #hudRight { top: 8px; right: 10px; gap: 4px; max-width: 30vw; }
+    .chip { padding: 2px 8px; font-size: 11px; min-width: auto; white-space: nowrap; }
 
+    /* ===== КАРТОЧКИ: ГОРИЗОНТАЛЬНЫЙ РЯД, БЕЗ СКРОЛЛА ===== */
+    #overlay { gap: 10px; padding: 10px 12px; justify-content: center; }
+    #ovTitle { font-size: 15px; margin-bottom: 2px; }
+    #cardsWrap {
+      flex-direction: row; flex-wrap: nowrap;
+      gap: 10px; width: 100%; max-width: 100%;
+      align-items: stretch; justify-content: center;
+    }
     .card {
-      padding: 12px 10px;
-      min-height: 160px;
+      flex: 1 1 0; min-width: 0; max-width: 340px;
+      min-height: 0; width: auto;
+      flex-direction: row; align-items: center; justify-content: flex-start;
+      gap: 10px; padding: 10px 12px; border-radius: 12px;
+      text-align: left; border-width: 1.5px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.3);
     }
-    .card-icon {
-      font-size: 32px;
-    }
-    .card-title {
-      font-size: 15px;
-    }
-    .card-desc {
-      font-size: 11px;
-    }
+    .card:hover { transform: none; }
+    .card:active { transform: scale(.97); border-color: #10b981; }
+    .card-icon { font-size: 26px; flex-shrink: 0; }
+    .card-title { font-size: 13px; margin-bottom: 2px; }
+    .card-desc { font-size: 10.5px; line-height: 1.3; }
+
+    /* Экраны в ландшафте */
+    .screen { padding: 12px 16px; gap: 8px; }
+    .screen h1 { font-size: 24px; }
+    .screen h2 { font-size: 18px; }
+    .screen p { font-size: 12px; line-height: 1.4; max-width: 560px; }
+    .btn { font-size: 15px; padding: 10px 28px; }
+    .hint-list { gap: 10px; font-size: 10.5px; }
+    .legend { gap: 6px; font-size: 10px; }
+    .legend span { padding: 3px 8px; }
+    .res-grid { gap: 18px; }
+    .res-item { font-size: 11px; }
+    .res-item b { font-size: 20px; }
+  }
+
+  /* Очень низкие landscape-экраны (iPhone SE и т.п.) */
+  @media (orientation: landscape) and (max-height: 420px) {
+    #overlay { gap: 6px; padding: 6px 8px; }
+    #ovTitle { font-size: 13px; }
+    .card { padding: 7px 9px; gap: 8px; }
+    .card-icon { font-size: 20px; }
+    .card-title { font-size: 11.5px; }
+    .card-desc { font-size: 9px; line-height: 1.25; }
+    .screen { gap: 6px; padding: 8px 12px; }
+    .screen h1 { font-size: 20px; }
+    .screen p { font-size: 11px; }
+    .btn { font-size: 13px; padding: 8px 22px; }
+    .legend { display: none; }
   }
 </style>
 </head>
@@ -326,6 +239,13 @@
 
 <canvas id="cv"></canvas>
 <div id="flash"></div>
+
+<!-- Заглушка: поверните устройство -->
+<div id="rotateHint">
+  <div class="phone"></div>
+  <h2>Поверните устройство</h2>
+  <p>Игра рассчитана на горизонтальный (ландшафтный) режим. Поверните телефон, чтобы продолжить.</p>
+</div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
@@ -362,13 +282,13 @@
     <span><i class="dot" style="background:#1a73e8"></i> Кредит</span>
     <span><i class="dot" style="background:#e53935"></i> Микрозайм</span>
     <span><i class="dot" style="background:#7b1fa2"></i> Ипотека</span>
-    <span>💰 Заработная плата — ваше здоровье</span>
-    <span>🪙 Монета ₽ — «Оплата Долга»</span>
+    <span>💰 ЗП = здоровье</span>
+    <span>🪙 Монета = урон</span>
   </div>
   <button class="btn" id="startBtn">НАЧАТЬ БОЙ</button>
   <div class="hint-list">
     <span><b>WASD</b> / <b>Стрелки</b> — движение</span>
-    <span><b>Зажать мышь</b> — двигаться к курсору</span>
+    <span><b>Зажать экран</b> — двигаться к пальцу</span>
     <span>Атака — автоматическая</span>
   </div>
 </div>
@@ -379,8 +299,8 @@
   <p>Кредиторы победили. Но финансовую грамотность можно прокачать и попробовать снова.</p>
   <div class="res-grid">
     <div class="res-item"><b id="goLevel">1</b>уровень</div>
-    <div class="res-item"><b id="goKills">0</b>договоров закрыто</div>
-    <div class="res-item"><b id="goTime">0:00</b>продержались</div>
+    <div class="res-item"><b id="goKills">0</b>закрыто</div>
+    <div class="res-item"><b id="goTime">0:00</b>время</div>
   </div>
   <button class="btn" id="restartBtn">ПОПРОБОВАТЬ СНОВА</button>
 </div>
@@ -389,6 +309,33 @@
 (() => {
 'use strict';
 
+/* =========================================================
+   ПОЛНОЭКРАННЫЙ РЕЖИМ И ОРИЕНТАЦИЯ
+   ========================================================= */
+const isMobile = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
+
+function enterFullscreen() {
+  if (!isMobile) return; // на десктопе не трогаем браузер
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (!req) return;
+  try {
+    const p = req.call(el);
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* игнорируем */ }
+}
+
+function lockLandscape() {
+  if (!screen.orientation || !screen.orientation.lock) return;
+  try {
+    const p = screen.orientation.lock('landscape');
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* не поддерживается (iOS) — не страшно */ }
+}
+
+/* =========================================================
+   БАЗОВЫЕ УТИЛИТЫ
+   ========================================================= */
 const cv  = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 let W = 0, H = 0;
@@ -404,6 +351,8 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+document.addEventListener('fullscreenchange', () => setTimeout(resize, 120));
 resize();
 
 const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
@@ -411,12 +360,6 @@ const rand  = (a, b) => a + Math.random() * (b - a);
 const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
 const TAU = Math.PI * 2;
 
-function hash(a, b) {
-  let h = (a * 374761393 + b * 668265263) | 0;
-  h = ((h ^ (h >>> 13)) * 1274126177) | 0;
-  h = h ^ (h >>> 16);
-  return Math.abs(h);
-}
 function colName(i) {
   let s = ''; i++;
   while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
@@ -436,6 +379,9 @@ function fmtTime(t) {
   return m + ':' + String(s).padStart(2, '0');
 }
 
+/* =========================================================
+   КОНСТАНТЫ МИРА
+   ========================================================= */
 const CELL   = 64;
 const HDR_H  = 26;
 const HDR_W  = 46;
@@ -443,153 +389,59 @@ const WORLD_W = 3600;
 const WORLD_H = 2600;
 
 const TYPES = {
-  credit: {
-    label: 'Кредит',   color: '#1a73e8',
-    hp: 26, speed: 58, dmg: 9,  r: 25, xp: 3,
-    w: 50, h: 62
-  },
-  micro: {
-    label: 'Микрозайм', color: '#e53935',
-    hp: 14, speed: 98, dmg: 6,  r: 22, xp: 2,
-    w: 46, h: 56
-  },
-  mortgage: {
-    label: 'Ипотека',  color: '#7b1fa2',
-    hp: 84, speed: 38, dmg: 16, r: 33, xp: 9,
-    w: 64, h: 78
-  }
+  credit:   { label: 'Кредит',    color: '#1a73e8', hp: 26, speed: 58, dmg: 9,  r: 25, xp: 3, w: 50, h: 62 },
+  micro:    { label: 'Микрозайм', color: '#e53935', hp: 14, speed: 98, dmg: 6,  r: 22, xp: 2, w: 46, h: 56 },
+  mortgage: { label: 'Ипотека',   color: '#7b1fa2', hp: 84, speed: 38, dmg: 16, r: 33, xp: 9, w: 64, h: 78 }
 };
 
 const UPGRADES = [
-  {
-    icon: '📉', title: 'Рефинансирование',
-    desc: 'Объединяем долги на выгодных условиях. Урон всех врагов снижен на 15%, а их «Тело кредита» (здоровье) снижено на 10%.',
-    apply() { game.enemyHpMult *= 0.90; game.enemyDmgMult *= 0.85; }
-  },
-  {
-    icon: '💸', title: 'Досрочное погашение',
-    desc: 'Уменьшаем основной долг. «Оплата Долга» (урон) +30%. Монеты бьют заметно сильнее.',
-    apply() { player.damage *= 1.30; }
-  },
-  {
-    icon: '⚡', title: 'Автоплатёж',
-    desc: 'Исключаем человеческий фактор и просрочки. Скорость атаки +22%. Монеты вылетают чаще.',
-    apply() { player.attackSpeed *= 1.22; }
-  },
-  {
-    icon: '🎯', title: 'Диверсификация',
-    desc: 'Несколько источников дохода. +1 монета в каждом залпе. Больше целей — быстрее гасим долги.',
-    apply() { player.projectiles += 1; }
-  },
-  {
-    icon: '🛡️', title: 'Подушка безопасности',
-    desc: 'Накопления на чёрный день. Максимальная «Заработная плата» +30 и сразу +30 к текущей.',
-    apply() { player.maxHp += 30; player.hp = Math.min(player.maxHp, player.hp + 30); }
-  },
-  {
-    icon: '🏃', title: 'Финансовый план',
-    desc: 'Чёткие цели позволяют двигаться быстрее. Скорость передвижения +12%.',
-    apply() { player.speed *= 1.12; }
-  },
-  {
-    icon: '📊', title: 'Бюджетирование',
-    desc: 'Учёт расходов помогает расти. Получаемый опыт (финансовая грамотность) +25%.',
-    apply() { player.xpMult *= 1.25; }
-  },
-  {
-    icon: '🔍', title: 'Аудит',
-    desc: 'Выявляем скрытые комиссии и штрафы. Скорость всех врагов снижена на 15%.',
-    apply() { game.enemySpeedMult *= 0.85; }
-  },
-  {
-    icon: '🧾', title: 'Налоговый вычет',
-    desc: 'Возврат части уплаченных налогов. Мгновенно восстанавливает 25% от максимальной «Заработной платы».',
-    apply() { player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.25); }
-  },
-  {
-    icon: '💳', title: 'Кэшбэк',
-    desc: 'Возврат части потраченных средств. 5% от нанесенного «Урона» восстанавливает вашу «Заработную плату» (вампиризм).',
-    apply() { player.lifesteal += 0.05; }
-  },
-  {
-    icon: '🏛️', title: 'Страхование',
-    desc: 'Защита от форс-мажоров. Входящие «Проценты» (урон по контакту) снижены на 18%.',
-    apply() { player.dmgReduction = 1 - (1 - player.dmgReduction) * 0.82; }
-  },
-  {
-    icon: '💎', title: 'Инвестиции',
-    desc: 'Деньги делают деньги. «Оплата Долга» +15% и скорость атаки +10%.',
-    apply() { player.damage *= 1.15; player.attackSpeed *= 1.10; }
-  },
-  {
-    icon: '🏦', title: 'Вклад в банке',
-    desc: 'Пассивный доход. Деньги работают на вас: восстановление 2 «Заработной платы» каждую секунду.',
-    apply() { player.hpRegen += 2; }
-  },
-  {
-    icon: '📈', title: 'Сложный процент',
-    desc: 'Восьмое чудо света. Урон +10% и дополнительно +1% за каждый ваш текущий уровень.',
-    apply() { player.damage *= (1.10 + game.level * 0.01); }
-  },
-  {
-    icon: '📵', title: 'Отказ от микрозаймов',
-    desc: 'Вы не связываетесь с МФО. «Тело кредита» микрозаймов снижено на 40%, а их урон снижен на 30%.',
-    apply() { game.microHpMult *= 0.6; game.microDmgMult *= 0.7; }
-  },
-  {
-    icon: '🧮', title: 'Финансовая дисциплина',
-    desc: 'Контроль импульсивных трат. Макс. «Заработная плата» +20 и входящий урон снижен на 5%.',
-    apply() { player.maxHp += 20; player.hp += 20; player.dmgReduction = 1 - (1 - player.dmgReduction) * 0.95; }
-  }
+  { icon: '📉', title: 'Рефинансирование', desc: 'Урон всех врагов снижен на 15%, их «Тело кредита» снижено на 10%.', apply() { game.enemyHpMult *= 0.90; game.enemyDmgMult *= 0.85; } },
+  { icon: '💸', title: 'Досрочное погашение', desc: '«Оплата Долга» (урон) +30%. Монеты бьют заметно сильнее.', apply() { player.damage *= 1.30; } },
+  { icon: '⚡', title: 'Автоплатёж', desc: 'Скорость атаки +22%. Монеты вылетают чаще.', apply() { player.attackSpeed *= 1.22; } },
+  { icon: '🎯', title: 'Диверсификация', desc: '+1 монета в каждом залпе. Долги гасятся быстрее.', apply() { player.projectiles += 1; } },
+  { icon: '🛡️', title: 'Подушка безопасности', desc: 'Макс. «Заработная плата» +30 и сразу +30 к текущей.', apply() { player.maxHp += 30; player.hp = Math.min(player.maxHp, player.hp + 30); } },
+  { icon: '🏃', title: 'Финансовый план', desc: 'Скорость передвижения +12%.', apply() { player.speed *= 1.12; } },
+  { icon: '📊', title: 'Бюджетирование', desc: 'Получаемый опыт (фин. грамотность) +25%.', apply() { player.xpMult *= 1.25; } },
+  { icon: '🔍', title: 'Аудит', desc: 'Скрытые комиссии выявлены. Скорость всех врагов −15%.', apply() { game.enemySpeedMult *= 0.85; } },
+  { icon: '🧾', title: 'Налоговый вычет', desc: 'Мгновенно восстанавливает 25% от макс. «Заработной платы».', apply() { player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.25); } },
+  { icon: '💳', title: 'Кэшбэк', desc: '5% от нанесённого урона восстанавливает вашу «ЗП».', apply() { player.lifesteal += 0.05; } },
+  { icon: '🏛️', title: 'Страхование', desc: 'Входящие «Проценты» (урон по контакту) снижены на 18%.', apply() { player.dmgReduction = 1 - (1 - player.dmgReduction) * 0.82; } },
+  { icon: '💎', title: 'Инвестиции', desc: '«Оплата Долга» +15% и скорость атаки +10%.', apply() { player.damage *= 1.15; player.attackSpeed *= 1.10; } },
+  { icon: '🏦', title: 'Вклад в банке', desc: 'Пассивный доход: +2 «ЗП» каждую секунду.', apply() { player.hpRegen += 2; } },
+  { icon: '📈', title: 'Сложный процент', desc: 'Урон +10% и дополнительно +1% за каждый ваш уровень.', apply() { player.damage *= (1.10 + game.level * 0.01); } },
+  { icon: '📵', title: 'Отказ от микрозаймов', desc: '«Тело кредита» микрозаймов −40%, их урон −30%.', apply() { game.microHpMult *= 0.6; game.microDmgMult *= 0.7; } },
+  { icon: '🧮', title: 'Финансовая дисциплина', desc: 'Макс. «ЗП» +20 и входящий урон −5%.', apply() { player.maxHp += 20; player.hp += 20; player.dmgReduction = 1 - (1 - player.dmgReduction) * 0.95; } }
 ];
 
+/* =========================================================
+   СОСТОЯНИЕ ИГРЫ
+   ========================================================= */
 let player, cam, enemies, bullets, texts, particles, game;
 let nextEnemyId = 1;
-
 const keys = {};
 const pointer = { active: false, x: 0, y: 0 };
 
 function reset() {
   player = {
-    x: WORLD_W / 2, y: WORLD_H / 2, r: 16,
-    speed: 205,
-    hp: 100, maxHp: 100,
-    damage: 12,
-    attackSpeed: 2.0,
-    shootTimer: 0,
-    projectiles: 1,
-    pierce: 0,
-    xpMult: 1,
-    dmgReduction: 0,
-    lifesteal: 0,
-    hpRegen: 0,
-    hitFlash: 0,
-    moving: false,
-    face: 1,
-    walk: 0,
-    walkPhase: 0
+    x: WORLD_W / 2, y: WORLD_H / 2, r: 16, speed: 205,
+    hp: 100, maxHp: 100, damage: 12, attackSpeed: 2.0,
+    shootTimer: 0, projectiles: 1, pierce: 0, xpMult: 1,
+    dmgReduction: 0, lifesteal: 0, hpRegen: 0,
+    hitFlash: 0, moving: false, face: 1, walk: 0, walkPhase: 0
   };
   cam = { x: player.x - W / 2, y: player.y - H / 2 };
   enemies = []; bullets = []; texts = []; particles = [];
   nextEnemyId = 1;
-
   game = {
-    state: 'menu',
-    time: 0,
-    level: 1,
-    xp: 0,
-    xpNext: 5,
-    kills: 0,
-    enemyHpMult: 1,
-    enemyDmgMult: 1,
-    enemySpeedMult: 1,
-    microHpMult: 1,
-    microDmgMult: 1,
-    spawnTimer: 0.6,
-    levelUpsPending: 0
+    state: 'menu', time: 0, level: 1, xp: 0, xpNext: 5, kills: 0,
+    enemyHpMult: 1, enemyDmgMult: 1, enemySpeedMult: 1,
+    microHpMult: 1, microDmgMult: 1, spawnTimer: 0.6, levelUpsPending: 0
   };
 }
 
+/* =========================================================
+   ВВОД
+   ========================================================= */
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
@@ -597,29 +449,20 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-cv.addEventListener('pointerdown', e => {
-  pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY;
-});
-cv.addEventListener('pointermove', e => {
-  if (pointer.active) { pointer.x = e.clientX; pointer.y = e.clientY; }
-});
+cv.addEventListener('pointerdown', e => { pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY; });
+cv.addEventListener('pointermove', e => { if (pointer.active) { pointer.x = e.clientX; pointer.y = e.clientY; } });
 window.addEventListener('pointerup', () => { pointer.active = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
+/* =========================================================
+   ОБНОВЛЕНИЕ
+   ========================================================= */
 function update(dt) {
   game.time += dt;
-
-  updatePlayer(dt);
-  updateCamera(dt);
-  updateSpawning(dt);
-  updateShooting(dt);
-  updateBullets(dt);
-  updateEnemies(dt);
-  updateTexts(dt);
-  updateParticles(dt);
-
+  updatePlayer(dt); updateCamera(dt); updateSpawning(dt);
+  updateShooting(dt); updateBullets(dt); updateEnemies(dt);
+  updateTexts(dt); updateParticles(dt);
   if (player.hitFlash > 0) player.hitFlash -= dt;
-
   if (game.levelUpsPending > 0 && game.state === 'playing') showCards();
 }
 
@@ -631,19 +474,14 @@ function updatePlayer(dt) {
   if (keys['KeyS'] || keys['ArrowDown'])  dy++;
 
   let vx = 0, vy = 0;
-
   if (dx || dy) {
     const l = Math.hypot(dx, dy);
-    vx = dx / l * player.speed;
-    vy = dy / l * player.speed;
+    vx = dx / l * player.speed; vy = dy / l * player.speed;
   } else if (pointer.active) {
     const wx = pointer.x + cam.x, wy = pointer.y + cam.y;
     const ddx = wx - player.x, ddy = wy - player.y;
     const d = Math.hypot(ddx, ddy);
-    if (d > 10) {
-      vx = ddx / d * player.speed;
-      vy = ddy / d * player.speed;
-    }
+    if (d > 10) { vx = ddx / d * player.speed; vy = ddy / d * player.speed; }
   }
 
   const nx = clamp(player.x + vx * dt, 30, WORLD_W - 30);
@@ -652,7 +490,6 @@ function updatePlayer(dt) {
   player.x = nx; player.y = ny;
 
   if (Math.abs(vx) > 6) player.face = vx > 0 ? 1 : -1;
-
   player.moving = actuallyMoved;
   player.walk += ((actuallyMoved ? 1 : 0) - player.walk) * Math.min(1, dt * 9);
   if (actuallyMoved) player.walkPhase += dt * (8.5 + player.walk * 2.5);
@@ -665,27 +502,19 @@ function updatePlayer(dt) {
 function pickType() {
   const t = game.time, r = Math.random();
   if (t < 25) return r < 0.80 ? 'credit' : 'micro';
-  if (t < 60) {
-    if (r < 0.55) return 'credit';
-    if (r < 0.90) return 'micro';
-    return 'mortgage';
-  }
-  if (r < 0.40) return 'credit';
-  if (r < 0.72) return 'micro';
-  return 'mortgage';
+  if (t < 60) return r < 0.55 ? 'credit' : (r < 0.90 ? 'micro' : 'mortgage');
+  return r < 0.40 ? 'credit' : (r < 0.72 ? 'micro' : 'mortgage');
 }
 
 function updateCamera(dt) {
   const tx = clamp(player.x - W / 2, 0, Math.max(0, WORLD_W - W));
   const ty = clamp(player.y - H / 2, 0, Math.max(0, WORLD_H - H));
   const k = Math.min(1, dt * 10);
-  cam.x += (tx - cam.x) * k;
-  cam.y += (ty - cam.y) * k;
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
 }
 
 function spawnEnemy() {
   if (enemies.length > 150) return;
-
   let x = 0, y = 0, ok = false;
   const baseR = Math.max(W, H) * 0.62 + 90;
   for (let i = 0; i < 10; i++) {
@@ -698,43 +527,24 @@ function spawnEnemy() {
 
   const key = pickType();
   const T = TYPES[key];
-
   const hpScale  = 1 + game.time / 52;
   const dmgScale = 1 + game.time / 95;
-
   let hp = T.hp * hpScale * game.enemyHpMult;
   let dmg = T.dmg * dmgScale * game.enemyDmgMult;
-
-  if (key === 'micro') {
-    hp *= game.microHpMult;
-    dmg *= game.microDmgMult;
-  }
+  if (key === 'micro') { hp *= game.microHpMult; dmg *= game.microDmgMult; }
 
   enemies.push({
-    id: nextEnemyId++,
-    type: key,
-    label: T.label,
-    color: T.color,
-    x, y,
-    r: T.r,
-    w: T.w, h: T.h,
-    hp: hp,
-    maxHp: hp,
+    id: nextEnemyId++, type: key, label: T.label, color: T.color,
+    x, y, r: T.r, w: T.w, h: T.h, hp, maxHp: hp,
     speed: T.speed * game.enemySpeedMult * rand(0.9, 1.1),
-    dmg: dmg,
-    xp: T.xp,
-    hitCd: 0,
-    flash: 0,
-    dead: false,
-    wob: Math.random() * TAU
+    dmg, xp: T.xp, hitCd: 0, flash: 0, dead: false, wob: Math.random() * TAU
   });
 }
 
 function updateSpawning(dt) {
   game.spawnTimer -= dt;
   if (game.spawnTimer <= 0) {
-    const interval = Math.max(0.30, 1.15 - game.time * 0.011);
-    game.spawnTimer = interval;
+    game.spawnTimer = Math.max(0.30, 1.15 - game.time * 0.011);
     const count = 1 + Math.floor(game.time / 45);
     for (let i = 0; i < count; i++) spawnEnemy();
   }
@@ -743,10 +553,7 @@ function updateSpawning(dt) {
 function updateShooting(dt) {
   if (enemies.length === 0) { player.shootTimer = 0; return; }
   player.shootTimer -= dt;
-  if (player.shootTimer <= 0) {
-    shoot();
-    player.shootTimer = 1 / player.attackSpeed;
-  }
+  if (player.shootTimer <= 0) { shoot(); player.shootTimer = 1 / player.attackSpeed; }
 }
 
 function shoot() {
@@ -757,23 +564,14 @@ function shoot() {
     if (d < bd) { bd = d; best = e; }
   }
   if (!best) return;
-
   const baseAngle = Math.atan2(best.y - player.y, best.x - player.x);
-  const n = player.projectiles;
-  const spread = 0.17;
-  const speed = 560;
-
+  const n = player.projectiles, spread = 0.17, speed = 560;
   for (let i = 0; i < n; i++) {
     const a = baseAngle + (i - (n - 1) / 2) * spread;
     bullets.push({
       x: player.x, y: player.y,
-      vx: Math.cos(a) * speed,
-      vy: Math.sin(a) * speed,
-      r: 8,
-      dmg: player.damage,
-      hitsLeft: 1 + player.pierce,
-      life: 1.15,
-      hit: new Set()
+      vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+      r: 8, dmg: player.damage, hitsLeft: 1 + player.pierce, life: 1.15, hit: new Set()
     });
   }
 }
@@ -781,22 +579,16 @@ function shoot() {
 function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    b.life -= dt;
-
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (b.life <= 0 || b.x < -60 || b.x > WORLD_W + 60 || b.y < -60 || b.y > WORLD_H + 60) {
       bullets.splice(i, 1); continue;
     }
-
     let removed = false;
     for (const e of enemies) {
       if (e.dead || b.hit.has(e.id)) continue;
       const rr = b.r + e.r * 0.82;
       if (dist2(b.x, b.y, e.x, e.y) < rr * rr) {
-        b.hit.add(e.id);
-        damageEnemy(e, b.dmg);
-        b.hitsLeft--;
+        b.hit.add(e.id); damageEnemy(e, b.dmg); b.hitsLeft--;
         if (b.hitsLeft <= 0) { bullets.splice(i, 1); removed = true; break; }
       }
     }
@@ -807,57 +599,43 @@ function updateBullets(dt) {
 function updateEnemies(dt) {
   for (const e of enemies) {
     if (e.dead) continue;
-
     const dx = player.x - e.x, dy = player.y - e.y;
     const d = Math.hypot(dx, dy) || 1;
-    e.x += dx / d * e.speed * dt;
-    e.y += dy / d * e.speed * dt;
+    e.x += dx / d * e.speed * dt; e.y += dy / d * e.speed * dt;
     e.wob += dt * 6;
     if (e.flash > 0) e.flash -= dt;
-
     e.hitCd -= dt;
-    const touchDist = e.r * 0.8 + player.r;
-    if (d < touchDist && e.hitCd <= 0) {
+    if (d < e.r * 0.8 + player.r && e.hitCd <= 0) {
       e.hitCd = 0.85;
       damagePlayer(e.dmg);
       if (game.state !== 'playing') break;
     }
   }
-
   for (let i = enemies.length - 1; i >= 0; i--) {
     if (enemies[i].dead) enemies.splice(i, 1);
   }
 }
 
 function damageEnemy(e, dmg) {
-  e.hp -= dmg;
-  e.flash = 0.13;
+  e.hp -= dmg; e.flash = 0.13;
   addText(e.x + rand(-10, 10), e.y - e.h * 0.55, Math.round(dmg), '#1d4ed8');
-
   if (player.lifesteal > 0) {
     const heal = dmg * player.lifesteal;
     player.hp = Math.min(player.maxHp, player.hp + heal);
-    if (Math.random() < 0.25) {
-      addText(player.x + rand(-12, 12), player.y - 45, '+' + Math.round(heal), '#10b981');
-    }
+    if (Math.random() < 0.25) addText(player.x + rand(-12, 12), player.y - 45, '+' + Math.round(heal), '#10b981');
   }
-
   if (e.hp <= 0) killEnemy(e);
 }
 
 function killEnemy(e) {
   if (e.dead) return;
-  e.dead = true;
-  game.kills++;
-
+  e.dead = true; game.kills++;
   const gain = e.xp * player.xpMult;
   game.xp += gain;
   addText(e.x, e.y - e.h * 0.6, '+' + Math.round(gain) + ' оп.', '#0284c7');
   spawnParticles(e.x, e.y, e.color, 9);
-
   while (game.xp >= game.xpNext) {
-    game.xp -= game.xpNext;
-    game.level++;
+    game.xp -= game.xpNext; game.level++;
     game.xpNext = Math.round(game.xpNext * 1.30 + 3);
     game.levelUpsPending++;
   }
@@ -866,322 +644,189 @@ function killEnemy(e) {
 function damagePlayer(raw) {
   if (game.state !== 'playing') return;
   const dmg = raw * (1 - player.dmgReduction);
-  player.hp -= dmg;
-  player.hitFlash = 0.3;
-  addText(player.x + rand(-8, 8), player.y - 34, '−' + Math.round(dmg) + '%', '#dc2626');
+  player.hp -= dmg; player.hitFlash = 0.3;
+  addText(player.x + rand(-8, 8), player.y - 34, '−' + Math.round(dmg), '#dc2626');
   flashScreen();
-
-  if (player.hp <= 0) {
-    player.hp = 0;
-    gameOver();
-  }
+  if (player.hp <= 0) { player.hp = 0; gameOver(); }
 }
 
 function addText(x, y, text, color) {
   if (texts.length > 90) texts.shift();
   texts.push({ x, y, text: String(text), color, life: 0.85, max: 0.85 });
 }
-
 function updateTexts(dt) {
   for (let i = texts.length - 1; i >= 0; i--) {
-    const t = texts[i];
-    t.y -= 42 * dt;
-    t.life -= dt;
+    const t = texts[i]; t.y -= 42 * dt; t.life -= dt;
     if (t.life <= 0) texts.splice(i, 1);
   }
 }
-
 function spawnParticles(x, y, color, n) {
   for (let i = 0; i < n; i++) {
     if (particles.length > 260) break;
-    const a = Math.random() * TAU;
-    const sp = rand(60, 210);
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: rand(0.35, 0.7), max: 0.7,
-      color, size: rand(2.5, 5)
-    });
+    const a = Math.random() * TAU, sp = rand(60, 210);
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.35, 0.7), max: 0.7, color, size: rand(2.5, 5) });
   }
 }
-
 function updateParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vx *= 0.94;
-    p.vy *= 0.94;
-    p.life -= dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.94; p.vy *= 0.94; p.life -= dt;
     if (p.life <= 0) particles.splice(i, 1);
   }
 }
 
+/* =========================================================
+   ОТРИСОВКА
+   ========================================================= */
 function render() {
-  drawGrid();
-  drawParticles();
-  drawEnemies();
-  drawBullets();
-  drawPlayer();
-  drawTexts();
-  drawHeaders();
-  updateHUD();
+  drawGrid(); drawParticles(); drawEnemies(); drawBullets();
+  drawPlayer(); drawTexts(); drawHeaders(); updateHUD();
 }
 
 function drawGrid() {
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, W, H);
-
-  const c0 = Math.floor(cam.x / CELL);
-  const c1 = Math.floor((cam.x + W) / CELL);
-  const r0 = Math.floor(cam.y / CELL);
-  const r1 = Math.floor((cam.y + H) / CELL);
-
-  ctx.strokeStyle = '#d6dde3';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let c = c0; c <= c1 + 1; c++) {
-    const sx = Math.round(c * CELL - cam.x) + 0.5;
-    ctx.moveTo(sx, 0); ctx.lineTo(sx, H);
-  }
-  for (let r = r0; r <= r1 + 1; r++) {
-    const sy = Math.round(r * CELL - cam.y) + 0.5;
-    ctx.moveTo(0, sy); ctx.lineTo(W, sy);
-  }
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  const c0 = Math.floor(cam.x / CELL), c1 = Math.floor((cam.x + W) / CELL);
+  const r0 = Math.floor(cam.y / CELL), r1 = Math.floor((cam.y + H) / CELL);
+  ctx.strokeStyle = '#d6dde3'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let c = c0; c <= c1 + 1; c++) { const sx = Math.round(c * CELL - cam.x) + 0.5; ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
+  for (let r = r0; r <= r1 + 1; r++) { const sy = Math.round(r * CELL - cam.y) + 0.5; ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
   ctx.stroke();
 }
 
 function drawHeaders() {
-  const c0 = Math.floor(cam.x / CELL);
-  const c1 = Math.floor((cam.x + W) / CELL);
-  const r0 = Math.floor(cam.y / CELL);
-  const r1 = Math.floor((cam.y + H) / CELL);
+  const c0 = Math.floor(cam.x / CELL), c1 = Math.floor((cam.x + W) / CELL);
+  const r0 = Math.floor(cam.y / CELL), r1 = Math.floor((cam.y + H) / CELL);
 
-  ctx.fillStyle = '#f1f4f7';
-  ctx.fillRect(0, 0, W, HDR_H);
-  ctx.strokeStyle = '#dde3e8';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let c = c0; c <= c1 + 1; c++) {
-    const sx = Math.round(c * CELL - cam.x) + 0.5;
-    ctx.moveTo(sx, 0); ctx.lineTo(sx, HDR_H);
-  }
+  ctx.fillStyle = '#f1f4f7'; ctx.fillRect(0, 0, W, HDR_H);
+  ctx.strokeStyle = '#dde3e8'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let c = c0; c <= c1 + 1; c++) { const sx = Math.round(c * CELL - cam.x) + 0.5; ctx.moveTo(sx, 0); ctx.lineTo(sx, HDR_H); }
   ctx.stroke();
-
-  ctx.font = '12px "Segoe UI", Calibri, sans-serif';
-  ctx.fillStyle = '#5b6b7b';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.font = '12px "Segoe UI", Calibri, sans-serif'; ctx.fillStyle = '#5b6b7b';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let c = c0; c <= c1; c++) {
     const sx = c * CELL - cam.x;
     if (sx > -CELL && sx < W) ctx.fillText(colName(c), sx + CELL / 2, HDR_H / 2 + 1);
   }
 
-  ctx.fillStyle = '#f1f4f7';
-  ctx.fillRect(0, 0, HDR_W, H);
-  ctx.strokeStyle = '#dde3e8';
-  ctx.beginPath();
-  for (let r = r0; r <= r1 + 1; r++) {
-    const sy = Math.round(r * CELL - cam.y) + 0.5;
-    ctx.moveTo(0, sy); ctx.lineTo(HDR_W, sy);
-  }
+  ctx.fillStyle = '#f1f4f7'; ctx.fillRect(0, 0, HDR_W, H);
+  ctx.strokeStyle = '#dde3e8'; ctx.beginPath();
+  for (let r = r0; r <= r1 + 1; r++) { const sy = Math.round(r * CELL - cam.y) + 0.5; ctx.moveTo(0, sy); ctx.lineTo(HDR_W, sy); }
   ctx.stroke();
-
-  ctx.fillStyle = '#5b6b7b';
-  ctx.textAlign = 'center';
+  ctx.fillStyle = '#5b6b7b'; ctx.textAlign = 'center';
   for (let r = r0; r <= r1; r++) {
     const sy = r * CELL - cam.y;
     if (sy > -CELL && sy < H) ctx.fillText(String(r + 1), HDR_W / 2, sy + CELL / 2);
   }
 
-  ctx.strokeStyle = '#c3ccd4';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
+  ctx.strokeStyle = '#c3ccd4'; ctx.lineWidth = 1; ctx.beginPath();
   ctx.moveTo(0, HDR_H + 0.5); ctx.lineTo(W, HDR_H + 0.5);
-  ctx.moveTo(HDR_W + 0.5, 0); ctx.lineTo(HDR_W + 0.5, H);
-  ctx.stroke();
-
-  ctx.fillStyle = '#e7ebef';
-  ctx.fillRect(0, 0, HDR_W, HDR_H);
-  ctx.beginPath();
-  ctx.moveTo(HDR_W + 0.5, 0); ctx.lineTo(HDR_W + 0.5, HDR_H);
-  ctx.moveTo(0, HDR_H + 0.5); ctx.lineTo(HDR_W, HDR_H + 0.5);
-  ctx.stroke();
+  ctx.moveTo(HDR_W + 0.5, 0); ctx.lineTo(HDR_W + 0.5, H); ctx.stroke();
+  ctx.fillStyle = '#e7ebef'; ctx.fillRect(0, 0, HDR_W, HDR_H);
+  ctx.beginPath(); ctx.moveTo(HDR_W + 0.5, 0); ctx.lineTo(HDR_W + 0.5, HDR_H);
+  ctx.moveTo(0, HDR_H + 0.5); ctx.lineTo(HDR_W, HDR_H + 0.5); ctx.stroke();
 }
 
 function drawEnemies() {
   for (const e of enemies) {
-    const sx = e.x - cam.x;
-    const sy = e.y - cam.y;
+    const sx = e.x - cam.x, sy = e.y - cam.y;
     if (sx < -140 || sx > W + 140 || sy < -140 || sy > H + 140) continue;
+    const w = e.w, h = e.h, s = h / 62, wob = Math.sin(e.wob) * 0.03;
 
-    const w = e.w, h = e.h;
-    const s = h / 62;
-    const wob = Math.sin(e.wob) * 0.03;
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(wob);
-
-    ctx.fillStyle = 'rgba(20, 30, 45, 0.10)';
-    ctx.beginPath();
-    ctx.ellipse(0, h / 2 + 6, w * 0.42, 6, 0, 0, TAU);
-    ctx.fill();
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(wob);
+    ctx.fillStyle = 'rgba(20, 30, 45, 0.10)'; ctx.beginPath();
+    ctx.ellipse(0, h / 2 + 6, w * 0.42, 6, 0, 0, TAU); ctx.fill();
 
     ctx.fillStyle = e.flash > 0 ? '#ffe2e2' : '#ffffff';
-    ctx.strokeStyle = e.color;
-    ctx.lineWidth = 2.6;
-    roundRectPath(-w / 2, -h / 2, w, h, 5);
-    ctx.fill();
-    ctx.stroke();
+    ctx.strokeStyle = e.color; ctx.lineWidth = 2.6;
+    roundRectPath(-w / 2, -h / 2, w, h, 5); ctx.fill(); ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(w / 2 - 11 * s, -h / 2);
     ctx.lineTo(w / 2, -h / 2 + 11 * s);
     ctx.lineTo(w / 2 - 11 * s, -h / 2 + 11 * s);
     ctx.closePath();
-    ctx.globalAlpha = 0.3;
-    ctx.fillStyle = e.color;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.3; ctx.fillStyle = e.color; ctx.fill(); ctx.globalAlpha = 1;
 
     ctx.fillStyle = e.color;
     ctx.font = 'bold ' + Math.round(11 * s) + 'px "Segoe UI", Calibri, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(e.label, 0, -h / 2 + 16 * s);
 
     ctx.fillStyle = '#dbe2e8';
-    const lw1 = w * 0.62, lw2 = w * 0.45;
-    ctx.fillRect(-lw1 / 2, -h / 2 + 30 * s, lw1, 3.6 * s);
-    ctx.fillRect(-lw2 / 2, -h / 2 + 38 * s, lw2, 3.6 * s);
+    ctx.fillRect(-w * 0.31, -h / 2 + 30 * s, w * 0.62, 3.6 * s);
+    ctx.fillRect(-w * 0.225, -h / 2 + 38 * s, w * 0.45, 3.6 * s);
 
-    ctx.beginPath();
-    ctx.arc(0, h / 2 - 12 * s, 7 * s, 0, TAU);
-    ctx.strokeStyle = e.color;
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(0, h / 2 - 12 * s, 7 * s, 0, TAU);
+    ctx.strokeStyle = e.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.8; ctx.stroke(); ctx.globalAlpha = 1;
     ctx.fillStyle = e.color;
     ctx.font = 'bold ' + Math.round(8.5 * s) + 'px "Segoe UI", sans-serif';
     ctx.fillText('₽', 0, h / 2 - 11 * s);
-
     ctx.restore();
 
-    const hpw = w + 8;
-    const pct = Math.max(0, e.hp / e.maxHp);
-    const by = sy - h / 2 - 12;
-    ctx.fillStyle = 'rgba(16, 42, 67, 0.16)';
-    roundRectPath(sx - hpw / 2, by, hpw, 5, 2.5);
-    ctx.fill();
+    const hpw = w + 8, pct = Math.max(0, e.hp / e.maxHp), by = sy - h / 2 - 12;
+    ctx.fillStyle = 'rgba(16, 42, 67, 0.16)'; roundRectPath(sx - hpw / 2, by, hpw, 5, 2.5); ctx.fill();
     if (pct > 0) {
-      ctx.fillStyle = pct > 0.5 ? '#2e9e50' : pct > 0.25 ? '#f0a500' : '#d64545';
-      roundRectPath(sx - hpw / 2, by, hpw * pct, 5, 2.5);
-      ctx.fill();
+      ctx.fillStyle = pct > 0.5 ? '#2e9e50' : (pct > 0.25 ? '#f0a500' : '#d64545');
+      roundRectPath(sx - hpw / 2, by, hpw * pct, 5, 2.5); ctx.fill();
     }
   }
 }
 
 function drawBullets() {
   for (const b of bullets) {
-    const sx = b.x - cam.x;
-    const sy = b.y - cam.y;
+    const sx = b.x - cam.x, sy = b.y - cam.y;
     if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
-
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = '#f2c744';
-    ctx.beginPath();
-    ctx.arc(sx - b.vx * 0.012, sy - b.vy * 0.012, b.r * 0.9, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
+    ctx.globalAlpha = 0.22; ctx.fillStyle = '#f2c744'; ctx.beginPath();
+    ctx.arc(sx - b.vx * 0.012, sy - b.vy * 0.012, b.r * 0.9, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
     const g = ctx.createRadialGradient(sx - 3, sy - 3, 1, sx, sy, b.r + 2);
-    g.addColorStop(0, '#fff8c9');
-    g.addColorStop(0.45, '#ffd93b');
-    g.addColorStop(1, '#c99a12');
-    ctx.beginPath();
-    ctx.arc(sx, sy, b.r, 0, TAU);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = '#8a6d0b';
-    ctx.stroke();
-
-    ctx.fillStyle = '#7a5c00';
-    ctx.font = 'bold 11px "Segoe UI", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('₽', sx, sy + 0.5);
+    g.addColorStop(0, '#fff8c9'); g.addColorStop(0.45, '#ffd93b'); g.addColorStop(1, '#c99a12');
+    ctx.beginPath(); ctx.arc(sx, sy, b.r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#8a6d0b'; ctx.stroke();
+    ctx.fillStyle = '#7a5c00'; ctx.font = 'bold 11px "Segoe UI", Georgia, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('₽', sx, sy + 0.5);
   }
 }
 
 function drawPlayer() {
-  const sx = player.x - cam.x;
-  const sy = player.y - cam.y;
-  const hit  = player.hitFlash > 0;
-  const face = player.face || 1;
-  const walk = clamp(player.walk || 0, 0, 1);
-  const ph   = player.walkPhase || 0;
-
-  const LIGHT = hit ? '#ffe3e3' : '#f8fafc';
-  const SOFT  = hit ? '#ffc9c9' : '#eaeef3';
-  const MID   = hit ? '#ffb3b3' : '#d6dbe3';
-  const DARK  = hit ? '#d98f8f' : '#a8b0bb';
-  const LINE  = hit ? '#ff5555' : '#8b93a0';
+  const sx = player.x - cam.x, sy = player.y - cam.y;
+  const hit = player.hitFlash > 0, face = player.face || 1;
+  const walk = clamp(player.walk || 0, 0, 1), ph = player.walkPhase || 0;
+  const LIGHT = hit ? '#ffe3e3' : '#f8fafc', SOFT = hit ? '#ffc9c9' : '#eaeef3';
+  const MID = hit ? '#ffb3b3' : '#d6dbe3', DARK = hit ? '#d98f8f' : '#a8b0bb';
+  const LINE = hit ? '#ff5555' : '#8b93a0';
 
   const glow = ctx.createRadialGradient(sx, sy - 8, 4, sx, sy - 8, 46);
-  glow.addColorStop(0, 'rgba(16,185,129,0.34)');
-  glow.addColorStop(1, 'rgba(16,185,129,0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(sx, sy - 8, 46, 0, TAU); ctx.fill();
+  glow.addColorStop(0, 'rgba(16,185,129,0.34)'); glow.addColorStop(1, 'rgba(16,185,129,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy - 8, 46, 0, TAU); ctx.fill();
 
   const breath = Math.sin(game.time * 2.1) * (1 - walk) * 0.9;
-  const bob    = -Math.abs(Math.sin(ph)) * 2.4 * walk;
+  const bob = -Math.abs(Math.sin(ph)) * 2.4 * walk;
+  const cx = sx, hipY = sy + 9 + bob, shY = sy - 13 + bob + breath, headY = sy - 26 + bob + breath * 0.7;
 
-  const cx    = sx;
-  const hipY  = sy + 9  + bob;
-  const shY   = sy - 13 + bob + breath;
-  const headY = sy - 26 + bob + breath * 0.7;
-
-  ctx.fillStyle = 'rgba(20,30,45,0.20)';
-  ctx.beginPath();
-  ctx.ellipse(cx, sy + 34, 16, 5, 0, 0, TAU);
-  ctx.fill();
-
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.fillStyle = 'rgba(20,30,45,0.20)'; ctx.beginPath();
+  ctx.ellipse(cx, sy + 34, 16, 5, 0, 0, TAU); ctx.fill();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
   function limb(px, py, a1, a2, l1, l2, w, cDark, cLight) {
     const kx = px + Math.sin(a1) * face * l1, ky = py + Math.cos(a1) * l1;
     const fx = kx + Math.sin(a2) * face * l2, fy = ky + Math.cos(a2) * l2;
-    ctx.strokeStyle = cDark;  ctx.lineWidth = w;
+    ctx.strokeStyle = cDark; ctx.lineWidth = w;
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
     ctx.strokeStyle = cLight; ctx.lineWidth = Math.max(1.5, w - 3.2);
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
     return { x: fx, y: fy, a: a2 };
   }
-
   function shoe(f, col) {
-    ctx.save();
-    ctx.translate(f.x, f.y);
-    ctx.rotate(f.a * face * 0.45);
-    ctx.fillStyle = col;
-    ctx.strokeStyle = LINE; ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.ellipse(face * 3.2, 1.6, 6.4, 3.4, 0, 0, TAU);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a * face * 0.45);
+    ctx.fillStyle = col; ctx.strokeStyle = LINE; ctx.lineWidth = 1.1; ctx.beginPath();
+    ctx.ellipse(face * 3.2, 1.6, 6.4, 3.4, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
   }
 
-  const sw = 0.62 * walk;
-  const tA =  Math.sin(ph) * sw;
-  const tB = -Math.sin(ph) * sw;
+  const sw = 0.62 * walk, tA = Math.sin(ph) * sw, tB = -Math.sin(ph) * sw;
   const kA = 0.08 + (0.20 + 0.55 * Math.max(0, -Math.sin(ph))) * walk;
   const kB = 0.08 + (0.20 + 0.55 * Math.max(0,  Math.sin(ph))) * walk;
-  const aA = -tA * 0.78 + 0.10;
-  const aB = -tB * 0.78 + 0.02;
+  const aA = -tA * 0.78 + 0.10, aB = -tB * 0.78 + 0.02;
   const eA = 0.26 + 0.34 * Math.max(0, -Math.sin(ph)) * walk;
   const eB = 0.26 + 0.34 * Math.max(0,  Math.sin(ph)) * walk;
 
@@ -1190,31 +835,20 @@ function drawPlayer() {
   limb(cx - 2, shY + 1, aA, aA + eA, 9, 9, 7.5, DARK, MID);
 
   const bg = ctx.createLinearGradient(cx - 12, shY, cx + 12, hipY);
-  bg.addColorStop(0, LIGHT);
-  bg.addColorStop(0.55, SOFT);
-  bg.addColorStop(1, MID);
-  ctx.fillStyle = bg;
-  ctx.beginPath();
+  bg.addColorStop(0, LIGHT); bg.addColorStop(0.55, SOFT); bg.addColorStop(1, MID);
+  ctx.fillStyle = bg; ctx.beginPath();
   ctx.moveTo(cx - 10, shY - 2);
   ctx.quadraticCurveTo(cx - 12, hipY - 6, cx - 8, hipY + 4);
   ctx.quadraticCurveTo(cx, hipY + 9, cx + 8, hipY + 4);
   ctx.quadraticCurveTo(cx + 12, hipY - 6, cx + 10, shY - 2);
   ctx.quadraticCurveTo(cx, shY - 8, cx - 10, shY - 2);
-  ctx.closePath();
-  ctx.fill();
+  ctx.closePath(); ctx.fill();
   ctx.strokeStyle = LINE; ctx.lineWidth = 1.4; ctx.stroke();
 
-  ctx.fillStyle = MID;
-  ctx.fillRect(cx - 3, headY + 7, 6, 8);
-
+  ctx.fillStyle = MID; ctx.fillRect(cx - 3, headY + 7, 6, 8);
   const hg = ctx.createRadialGradient(cx - 4, headY - 4, 1.5, cx + 2, headY + 2, 13);
-  hg.addColorStop(0, hit ? '#fff2f2' : '#ffffff');
-  hg.addColorStop(0.6, SOFT);
-  hg.addColorStop(1, MID);
-  ctx.fillStyle = hg;
-  ctx.beginPath();
-  ctx.arc(cx + face * 1.2, headY, 11, 0, TAU);
-  ctx.fill();
+  hg.addColorStop(0, hit ? '#fff2f2' : '#ffffff'); hg.addColorStop(0.6, SOFT); hg.addColorStop(1, MID);
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx + face * 1.2, headY, 11, 0, TAU); ctx.fill();
   ctx.strokeStyle = LINE; ctx.lineWidth = 1.4; ctx.stroke();
 
   const legNear = limb(cx + 2, hipY, tB, tB - kB, 12, 11, 9, MID, LIGHT);
@@ -1223,50 +857,40 @@ function drawPlayer() {
   ctx.fillStyle = LIGHT; ctx.strokeStyle = LINE; ctx.lineWidth = 1.1;
   ctx.beginPath(); ctx.arc(armNear.x, armNear.y, 3.6, 0, TAU); ctx.fill(); ctx.stroke();
 
-  const bw  = 52;
-  const pct = Math.max(0, player.hp / player.maxHp);
-  const by  = sy - 50 + bob;
-  ctx.fillStyle = 'rgba(16,42,67,0.18)';
-  roundRectPath(sx - bw / 2, by, bw, 6, 3);
-  ctx.fill();
+  const bw = 52, pct = Math.max(0, player.hp / player.maxHp), by = sy - 50 + bob;
+  ctx.fillStyle = 'rgba(16,42,67,0.18)'; roundRectPath(sx - bw / 2, by, bw, 6, 3); ctx.fill();
   if (pct > 0) {
-    ctx.fillStyle = pct > 0.5 ? '#10b981' : pct > 0.25 ? '#f59e0b' : '#ef4444';
-    roundRectPath(sx - bw / 2, by, bw * pct, 6, 3);
-    ctx.fill();
+    ctx.fillStyle = pct > 0.5 ? '#10b981' : (pct > 0.25 ? '#f59e0b' : '#ef4444');
+    roundRectPath(sx - bw / 2, by, bw * pct, 6, 3); ctx.fill();
   }
 }
 
 function drawTexts() {
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const t of texts) {
-    const sx = t.x - cam.x;
-    const sy = t.y - cam.y;
+    const sx = t.x - cam.x, sy = t.y - cam.y;
     if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
     const a = Math.min(1, t.life / (t.max * 0.6));
-    ctx.globalAlpha = a;
-    ctx.font = 'bold 14px "Segoe UI", Calibri, sans-serif';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.strokeText(t.text, sx, sy);
-    ctx.fillStyle = t.color;
-    ctx.fillText(t.text, sx, sy);
+    ctx.globalAlpha = a; ctx.font = 'bold 14px "Segoe UI", Calibri, sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeText(t.text, sx, sy); ctx.fillStyle = t.color; ctx.fillText(t.text, sx, sy);
   }
   ctx.globalAlpha = 1;
 }
 
 function drawParticles() {
   for (const p of particles) {
-    const sx = p.x - cam.x;
-    const sy = p.y - cam.y;
+    const sx = p.x - cam.x, sy = p.y - cam.y;
     if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
-    ctx.globalAlpha = Math.max(0, p.life / p.max);
-    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color;
     ctx.fillRect(sx - p.size / 2, sy - p.size / 2, p.size, p.size);
   }
   ctx.globalAlpha = 1;
 }
 
+/* =========================================================
+   HUD
+   ========================================================= */
 const el = id => document.getElementById(id);
 const hpFill = el('hpFill'), hpTxt = el('hpTxt');
 const xpFill = el('xpFill'), xpTxt = el('xpTxt');
@@ -1276,76 +900,73 @@ const flashEl = el('flash');
 
 function updateHUD() {
   if (!player || !game) return;
-  hpFill.style.width  = clamp(player.hp / player.maxHp * 100, 0, 100) + '%';
-  hpTxt.textContent   = Math.ceil(player.hp) + ' / ' + Math.round(player.maxHp);
-  xpFill.style.width  = clamp(game.xp / game.xpNext * 100, 0, 100) + '%';
-  xpTxt.textContent   = Math.floor(game.xp) + ' / ' + game.xpNext;
-  lvlTxt.textContent  = game.level;
+  hpFill.style.width = clamp(player.hp / player.maxHp * 100, 0, 100) + '%';
+  hpTxt.textContent = Math.ceil(player.hp) + ' / ' + Math.round(player.maxHp);
+  xpFill.style.width = clamp(game.xp / game.xpNext * 100, 0, 100) + '%';
+  xpTxt.textContent = Math.floor(game.xp) + ' / ' + game.xpNext;
+  lvlTxt.textContent = game.level;
   timeTxt.textContent = fmtTime(game.time);
   killsTxt.textContent = game.kills;
-  dmgTxt.textContent  = player.damage.toFixed(1);
+  dmgTxt.textContent = player.damage.toFixed(1);
 }
 
 function flashScreen() {
-  flashEl.style.transition = 'none';
-  flashEl.style.opacity = '1';
+  flashEl.style.transition = 'none'; flashEl.style.opacity = '1';
   requestAnimationFrame(() => {
-    flashEl.style.transition = 'opacity .42s ease-out';
-    flashEl.style.opacity = '0';
+    flashEl.style.transition = 'opacity .42s ease-out'; flashEl.style.opacity = '0';
   });
 }
 
-const overlay = el('overlay');
-const cardsWrap = el('cardsWrap');
+/* =========================================================
+   КАРТОЧКИ УРОВНЯ
+   ========================================================= */
+const overlay = el('overlay'), cardsWrap = el('cardsWrap');
 
 function pickUpgrades(n) {
-  const pool = UPGRADES.slice();
-  const out = [];
+  const pool = UPGRADES.slice(), out = [];
   for (let i = 0; i < n && pool.length > 0; i++) {
-    const idx = Math.floor(Math.random() * pool.length);
-    out.push(pool.splice(idx, 1)[0]);
+    out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   }
   return out;
 }
 
 function showCards() {
-  game.state = 'levelup';
-  pointer.active = false;
+  game.state = 'levelup'; pointer.active = false;
   const list = pickUpgrades(3);
-
   cardsWrap.innerHTML = '';
   list.forEach(u => {
     const btn = document.createElement('button');
     btn.className = 'card';
     btn.innerHTML =
       '<div class="card-icon">' + u.icon + '</div>' +
-      '<div class="card-title">' + u.title + '</div>' +
-      '<div class="card-desc">' + u.desc + '</div>';
+      '<div class="card-body">' +
+        '<div class="card-title">' + u.title + '</div>' +
+        '<div class="card-desc">' + u.desc + '</div>' +
+      '</div>';
     btn.addEventListener('click', () => chooseCard(u));
     cardsWrap.appendChild(btn);
   });
-
   overlay.classList.remove('hidden');
 }
 
 function chooseCard(u) {
-  u.apply();
-  game.levelUpsPending--;
+  u.apply(); game.levelUpsPending--;
   overlay.classList.add('hidden');
-
-  if (game.levelUpsPending > 0) {
-    setTimeout(showCards, 70);
-  } else {
-    game.state = 'playing';
-  }
+  if (game.levelUpsPending > 0) setTimeout(showCards, 70);
+  else game.state = 'playing';
 }
 
-const startScreen   = el('startScreen');
-const gameOverScreen = el('gameOverScreen');
-const hud           = el('hud');
-const hudRight      = el('hudRight');
+/* =========================================================
+   СТАРТ / КОНЕЦ
+   ========================================================= */
+const startScreen = el('startScreen'), gameOverScreen = el('gameOverScreen');
+const hud = el('hud'), hudRight = el('hudRight');
 
 function startGame() {
+  // полноэкранный режим + блокировка ландшафта (по жесту пользователя)
+  enterFullscreen();
+  lockLandscape();
+
   reset();
   game.state = 'playing';
   startScreen.classList.add('hidden');
@@ -1354,14 +975,14 @@ function startGame() {
   hud.classList.remove('hidden');
   hudRight.classList.remove('hidden');
   pointer.active = false;
+  setTimeout(resize, 150); // пересчёт после входа в fullscreen
 }
 
 function gameOver() {
-  game.state = 'gameover';
-  pointer.active = false;
+  game.state = 'gameover'; pointer.active = false;
   el('goLevel').textContent = game.level;
   el('goKills').textContent = game.kills;
-  el('goTime').textContent  = fmtTime(game.time);
+  el('goTime').textContent = fmtTime(game.time);
   gameOverScreen.classList.remove('hidden');
   hud.classList.add('hidden');
   hudRight.classList.add('hidden');
@@ -1370,18 +991,16 @@ function gameOver() {
 el('startBtn').addEventListener('click', startGame);
 el('restartBtn').addEventListener('click', startGame);
 
+/* =========================================================
+   ГЛАВНЫЙ ЦИКЛ
+   ========================================================= */
 reset();
-
 let lastT = performance.now();
 function loop(now) {
-  let dt = (now - lastT) / 1000;
-  lastT = now;
-  if (dt > 0.05) dt = 0.05;
-  if (dt < 0) dt = 0;
-
+  let dt = (now - lastT) / 1000; lastT = now;
+  if (dt > 0.05) dt = 0.05; if (dt < 0) dt = 0;
   if (game.state === 'playing') update(dt);
   render();
-
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
